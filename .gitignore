@@ -26,3 +26,6 @@ vendor/
 node_modules/
 # Environnement de test local (Playground)
 dev/playground/out/
+
+# docs
+docs/
