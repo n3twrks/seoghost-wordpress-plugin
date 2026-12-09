@@ -1,0 +1,26 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/wp-admin/",
+  "login": true,
+  "preferredVersions": { "php": "8.2", "wp": "latest" },
+  "features": { "networking": true },
+  "steps": [
+    {
+      "step": "defineWpConfigConsts",
+      "consts": { "WP_ENVIRONMENT_TYPE": "local" }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": { "resource": "wordpress.org/plugins", "slug": "wordpress-seo" },
+      "options": { "activate": false }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "seoghost-connector/seoghost-connector.php"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; $t = wp_insert_term('Blog SEOGhost', 'category'); wp_insert_term('Choix du client', 'category'); update_option('seoghost_connector_settings', ['site_slug' => 'dev', 'api_key' => 'devkey', 'default_category' => is_array($t) ? $t['term_id'] : 1, 'default_author' => 1, 'sideload_images' => 1, 'inject_jsonld' => 1]); update_option('permalink_structure', '/%postname%/'); flush_rewrite_rules(); $app = WP_Application_Passwords::create_new_application_password(1, ['name' => 'dev-tests']); file_put_contents('/wordpress/wp-content/dev-out/app-password.txt', is_array($app) ? $app[0] : 'error');"
+    }
+  ]
+}

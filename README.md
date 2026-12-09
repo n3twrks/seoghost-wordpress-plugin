@@ -26,14 +26,14 @@ Automatically receives, publishes, and updates SEO blog posts pushed from your S
 2. In your WordPress admin, go to **Plugins > Add New > Upload Plugin**.
 3. Upload `seoghost-connector.zip` and click **Activate**.
 
-Future versions appear in **Plugins** for 1-click updates (you can also enable auto-updates there).
+From 1.0.5, new versions install automatically in the background (WordPress usually applies them within 12 hours). Untick **Settings > SEOGhost > Automatic updates** to update manually from **Plugins** instead.
 
 ## Configuration
 
 1. In WordPress admin, go to **Settings > SEOGhost**.
 2. Paste your site's **SEOGhost API Key** (and optionally the **Site Slug**).
 3. Choose the **Default Category** and **Default Author** for published posts.
-4. Keep **Sideload images** and **Inject JSON-LD** enabled (recommended), then save.
+4. Keep **Sideload images**, **Inject JSON-LD** and **Automatic updates** enabled (recommended), then save.
 
 ## REST API Endpoints
 
@@ -41,6 +41,11 @@ All endpoints require authentication via `X-SEOGhost-Key: <api_key>` (or `Author
 
 - `GET /wp-json/seoghost/v1/status` — Verifies connectivity, detected SEO plugin, and available categories.
 - `POST /wp-json/seoghost/v1/publish` — Creates or updates a WordPress post from a SEOGhost article payload.
+- `GET /wp-json/seoghost/v1/post?seoghost_id=<uuid>` — Returns a post as it currently is in WordPress (raw content, SEO title and description, `changed_since_sync`).
+
+### Overwrite guard (1.0.5+)
+
+A post edited in WordPress after SEOGhost's last push is never overwritten. `/publish` answers `200` with `"conflict": true` and a `reason` (`modified` or `trashed`) and writes nothing, unless the request carries `"force": true` (the user explicitly chose "Send to WordPress"). On updates, the plugin only writes what SEOGhost owns (title, slug, content, excerpt, status, SEO title and description, cover, author): categories and tags are set on creation only, and the date only when the post (re)becomes published.
 
 ## Troubleshooting
 

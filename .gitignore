@@ -24,3 +24,5 @@ Desktop.ini
 # Dépendances éventuelles (Composer / Node si ajoutées plus tard)
 vendor/
 node_modules/
+# Environnement de test local (Playground)
+dev/playground/out/
